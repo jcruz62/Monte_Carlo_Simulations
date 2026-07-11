@@ -1,0 +1,200 @@
+---
+title: "Simulation Study for Monte Carlo Power Analysis"
+author: "Muhan An"
+date: "2025-10-22"
+output: pdf_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+## Step 1: Simulate $y_i \sim N(\mu_0, \sigma_0^2)$ and compute the mean $\hat{\mu}_n^{(m)}$ and asymptotic variances $\hat{\sigma}_{\mu_0}^{2(m)}$
+
+```{r}
+# Parameter setup
+n <- 500        
+mu0 <- 1        
+sigma0 <- 1     
+set.seed(42)
+
+y <- rnorm(n, mean = mu0, sd = sigma0)
+
+mu_hat <- mean(y) 
+sigma2_hat_mu0 <- sum((y - mu0)^2) / (n - 1) 
+
+cat("Sample mean=", mu_hat, "\n")
+cat("Estimated variance=", sigma2_hat_mu0, "\n")
+```
+
+## Step 2: Simulate $y^{\prime}_i \sim N(\hat{\mu}^{(m)},\sigma_0^2)$ and compute the mean $\hat{\mu^{\prime}}^{(m)}$ and asymptotic variances $\hat{\sigma}_n^{2\prime (m)}$:
+
+```{r}
+set.seed(42)
+y_prime <- rnorm(n, mean = mu_hat, sd = sigma0)
+
+mu_hat_prime <- mean(y_prime)
+sigma2_hat_mu_hat <- sum((y_prime - mu0)^2) / (n - 1)
+
+cat("Second-layer sample mean=", mu_hat_prime, "\n")
+cat("Second-layer variance estimate=", sigma2_hat_mu_hat, "\n")
+```
+
+## Step 3: Repeat Steps 1 and 2 for $M$ Monte Carlo simulations to obtain $(\hat{\mu}^{(m)}_n, \hat{\sigma}^{2(m)}_{\mu_0})$ and $(\hat{\mu}^{\prime(m)}, \hat{\sigma}^{2\prime(m)}_{\hat{\mu}})$ for $1 \leq m \leq M$
+
+```{r}
+set.seed(42)
+M <- 1000
+
+# Initialize storage vectors
+mu_hat_vec            <- numeric(M)  # First-layer sample mean
+sigma2_hat_mu0_vec    <- numeric(M)  # First-layer variance estimate (centered at mu0)
+mu_hat_prime_vec      <- numeric(M)  # Second-layer sample mean
+sigma2_hat_mu_hat_vec <- numeric(M)  # Second-layer variance estimate (centered at mu0)
+
+for (m in 1:M) {
+  # First-layer sampling based on mu0
+  y <- rnorm(n, mean = mu0, sd = sigma0)
+  mu_hat_vec[m]         <- mean(y)
+  sigma2_hat_mu0_vec[m] <- sum((y - mu0)^2) / (n - 1)
+  
+  # Second-layer sampling based on mu_hat
+  y_prime <- rnorm(n, mean = mu_hat_vec[m], sd = sigma0)
+  mu_hat_prime_vec[m]      <- mean(y_prime)
+  sigma2_hat_mu_hat_vec[m] <- sum((y_prime - mu0)^2) / (n - 1)
+}
+```
+
+## Step 4: Compute the mean$(\bar{\hat{\mu}},\bar{\hat{\sigma}}_{\mu 0}^{2(m)}$ and $(\bar{\hat{\mu}}_n^{\prime},\bar{\hat{\sigma}}_{\hat{\mu}}^{2\prime(m)})$ as follows:
+
+```{r}
+mu_bar <- mean(mu_hat_vec)  
+
+sigma2_bar_mu0 <- mean(sigma2_hat_mu0_vec)  
+
+mu_bar_prime <- mean(mu_hat_prime_vec)
+
+sigma2_bar_mu_hat <- mean(sigma2_hat_mu_hat_vec)  
+
+cat("First-layer mean of mean=:", mu_bar, "\n")
+cat("First-layer mean of variances=", sigma2_bar_mu0, "\n")
+cat("Second-layer mean of means=", mu_bar_prime, "\n")
+cat("Second-layer mean of variances=", sigma2_bar_mu_hat, "\n")
+
+```
+
+## Step 5: Compute the empirical variance $\bar{\hat{\sigma}}_{\mu 0}^{2emp}$ and $\bar{\hat{\sigma}}_{\hat{\mu}}^{2\prime emp}$ as follows:
+
+```{r}
+sigma2_emp_mu0 <- mean((mu_hat_vec - mu0)^2)    
+
+sigma2_emp_mu0_prime <- mean((mu_hat_prime_vec - mu0)^2)  
+
+cat("First-layer Empirical variance of sample mean=", sigma2_emp_mu0, "\n")
+cat("Second-layer Empirical vatiance of sample mean=", sigma2_emp_mu0_prime, "\n")
+```
+
+## Step 6(a): Compare $\bar{\hat\mu}$, $\bar{\hat\mu}'$, and $\mu_0$
+
+$$
+\bar{\hat\mu}
+= \frac{1}{M}\sum_{m=1}^{M}\hat\mu^{(m)},\qquad
+\bar{\hat\mu}'
+= \frac{1}{M}\sum_{m=1}^{M}\hat\mu^{\prime\,(m)},\qquad
+\text{and compare with } \mu_0.
+$$
+
+```{r step6a, echo=FALSE}
+cat("True mean=", mu0, "\n")
+cat("First-layer mean of means=", mu_bar, "\n")
+cat("Second-layer mean of means=", mu_bar_prime, "\n")
+```
+
+They are similar.
+
+## Step 6(b): Compare $\bar{\hat{\sigma}}_{\mu 0}^2$,$\bar{\hat{\sigma}}_{\mu 0}^{2emp}$ and $\sigma_0^2$
+
+$$
+\bar{\hat{\sigma}}^2_{\mu_0}
+= \frac{1}{M}\sum_{m=1}^{M}\hat{\sigma}^{2(m)}_{\mu_0},
+$$
+
+$$
+\hat{\sigma}^{2,emp}_{\mu_0}
+=\frac{1}{M}\sum_{m=1}^{M}\bigl(\hat{\mu}^{(m)}-\bar{\mu_0}\bigr)^2,
+$$
+
+$$
+\text{and compare both with } \sigma_0^2.
+$$
+
+```{r step6b, echo=FALSE}
+true_sigma2 <- sigma0 ^ 2
+cat("True variance=", true_sigma2,"\n")
+cat("First-layer mean of variances=",sigma2_bar_mu0,"\n")
+cat("First-layer Empirical variance of sample mean=",sigma2_emp_mu0,"\n")
+```
+
+Empirical variance of the first-layer sample means is approximately
+0.00191, while the mean of estimated variances is around 1.00309.
+
+The mean of variances $\bar{\hat{\sigma}}^2_{\mu_0} \approx 1$ estimates
+the true variance $\sigma_0^2$, while the empirical variance of sample
+means $\hat{\sigma}^2_{\mu_0,\text{emp}} \approx 0.002$ estimates
+$\mathrm{Var}(\hat{\mu}) = \sigma_0^2/n$, so it is not expected to be
+numerically similar.
+
+## Step 6(c): Compare $\bar{\hat{\sigma}}_{\mu 0}^{2\prime}$ with $\bar{\hat{\sigma}}_{\hat{\mu}}^{2\prime emp}$
+
+$$
+\bar{\hat{\sigma}}^{2\,\prime}_{\hat\mu}
+= \frac{1}{M}\sum_{m=1}^{M}\hat{\sigma}^{2\,\prime(m)}_{\hat\mu},
+$$
+
+$$
+\hat{\sigma}^{2,emp\,\prime}_{\hat\mu}
+= \frac{1}{M}\sum_{m=1}^{M}
+\bigl(\hat{\mu}^{\prime(m)} - \bar{\mu_0}'\bigr)^2.
+$$
+
+```{r step6c, echo=FALSE}
+cat("Second-layer Mean of estimated variances=", sigma2_bar_mu_hat, "\n")
+cat("Second-layer Empirical variance of sample means=", sigma2_emp_mu0_prime, "\n")
+```
+
+Empirical variance of the second-layer sample means is approximately
+0.00396, while the mean of estimated variances is around 1.00696.
+
+The value $\bar{\hat{\sigma}}^{2\prime}_{\hat{\mu}}$ represents the
+average variance within each second-layer sample, which approximates the
+original variance $\sigma_0^2 = 1$. The value
+$\hat{\sigma}^{2\prime}_{\hat{\mu}}$ estimates the variance of the
+sample mean across simulations, and theoretically it should be close to
+$\frac{2\sigma_0^2}{n} = \frac{2}{500} = 0.004$ when $n = 500$.
+Therefore, the estimators align with theoretical expectations.
+
+## Step 6(d) Compare $\overline{\widehat{\sigma}}_{\mu_0}^{2}$ and $\overline{\widehat{\sigma}}_{\widehat{\mu}}^{2^{\prime}}$ by computing $\frac{\overline{\widehat{\sigma}}_{\widehat{\mu}}^{2^{\prime}}}{\overline{\widehat{\sigma}}_{\mu_0}^{2}}$, and compare $\overline{\widehat{\sigma}}_{\mu_0}^{2emp}$ and $\overline{\widehat{\sigma}}_{\widehat{\mu}}^{2^{\prime}emp}$ by computing $\frac{\overline{\widehat{\sigma}}_{\widehat{\mu}}^{2^{\prime}emp}}{\overline{\widehat{\sigma}}_{\mu_0}^{2emp}}$.
+
+(i) mean of variance ratios
+
+$$
+R_{\text{plug}} = 
+\frac{\bar{\hat{\sigma}}^{2\prime}_{\hat{\mu}}}
+     {\bar{\hat{\sigma}}^{2}_{\mu_0}}
+$$
+
+(ii) Empirical variance of sample mean ratios
+
+$$
+R_{\text{emp}} =
+\frac{\hat{\sigma}^{2\text{emp}\,\prime}_{\hat{\mu}}}
+     {\hat{\sigma}^{2\text{emp}}_{\mu_0}}
+$$
+
+```{r step6d, echo=FALSE}
+ratio_mean_var <- sigma2_bar_mu_hat / sigma2_bar_mu0
+ratio_mean_emp_var <- sigma2_emp_mu0_prime / sigma2_emp_mu0
+
+
+cat("ratio of mean of variance=", ratio_mean_var, "\n")
+cat("ratio of empirical variance of variance=", ratio_mean_emp_var, "\n")
+```
