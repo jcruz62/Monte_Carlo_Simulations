@@ -1,0 +1,11 @@
+model,n,var_first_layer,var_second_layer,inflation_ratio,ratio_mc_se
+Normal mean,50,0.02014,0.04159,2.066,0.04688
+Logistic slope,50,0.1338,0.333,2.489,0.09314
+Normal mean,100,0.01007,0.02016,2.002,0.04177
+Logistic slope,100,0.05843,0.1227,2.1,0.05259
+Normal mean,250,0.004106,0.008216,2.001,0.04549
+Logistic slope,250,0.02129,0.04351,2.044,0.04683
+Normal mean,500,0.001959,0.004007,2.045,0.04204
+Logistic slope,500,0.01023,0.02077,2.031,0.04655
+Normal mean,1000,0.001014,0.002043,2.015,0.04508
+Logistic slope,1000,0.005163,0.009972,1.931,0.04363
