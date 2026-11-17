@@ -1,5 +1,7 @@
 # Variance Inflation in Two-Layer Monte Carlo Simulation
 
+**Full write-up:** [REPORT.md](REPORT.md) (JAMA-style: key points, structured abstract, methods, results, discussion)
+
 Research project with **Dr. Xin Tu** (UC San Diego). Work in progress.
 The starting simulation in `analysis/Simulation Study for Monte Carlo Power Analysis.Rmd` was written by **Muhan An**. The generalized simulation in `analysis/variance_inflation_simulation.R` is by **Jade Cruz**.
 
