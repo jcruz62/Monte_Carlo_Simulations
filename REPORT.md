@@ -36,18 +36,18 @@ Original Investigation · Biostatistical Methods
 
 ## Introduction
 
-Monte Carlo simulation is a standard tool in biostatistics. We use it to estimate power when no closed-form formula exists, to check how methods behave, and to build parametric bootstrap confidence intervals. In each case we need a "true" parameter to simulate from. In practice we never know it, so we plug in an estimate, often from a small pilot study or a previous trial.
+Monte Carlo simulation is a standard tool in biostatistics. It is used to estimate power when no closed-form formula exists, to check how methods behave, and to build parametric bootstrap confidence intervals. Each of these needs a "true" parameter to simulate from. In practice the true value is never known, so an estimate is plugged in, often from a small pilot study or a previous trial.
 
 What is easy to overlook is that this plug-in step adds randomness. The estimate itself would have been different with a different pilot sample. Simulating from it then adds a second round of sampling variability on top of the first. This project asks how large that extra variability is, whether a simple rule describes it, and what it means for one of the most common uses of simulation: power analysis.
 
 ## Methods
 
 ### Two-Layer Simulation
-For each setting, we repeated the following M = 4000 times:
+For each setting, the following was repeated M = 4000 times:
 1. **Layer 1.** Simulate n observations under the true parameter θ₀ and compute the estimate θ̂.
 2. **Layer 2.** Simulate n new observations under θ̂ and compute θ̂′.
 
-We then compared the empirical variance of θ̂′ with that of θ̂.
+The empirical variance of θ̂′ was then compared with that of θ̂.
 
 ### Theory
 By the law of total variance,
@@ -63,7 +63,7 @@ The first term is the usual sampling variance V(θ̂), which is about V(θ₀). 
 Sample sizes were n = 50, 100, 250, 500 and 1000. Monte Carlo SEs for the ratio came from 500 bootstrap resamples of the replicates.
 
 ### Power Experiment
-We simulated 3000 pilot studies (40 per group; true standardized mean difference d = 0.3) and computed the standardized difference from each. We then calculated the power of a 2-sample *t* test with 100 per group (α = .05) using each pilot estimate, and compared that plug-in power with the true power.
+A total of 3000 pilot studies were simulated (40 per group; true standardized mean difference d = 0.3) and the standardized difference was computed from each. Using each pilot estimate, the power of a 2-sample *t* test with 100 per group (α = .05) was then calculated and compared with the true power.
 
 Analyses used R. Code is in `analysis/variance_inflation_simulation.R`. The initial normal-mean simulation (`analysis/Simulation Study for Monte Carlo Power Analysis.Rmd`) was written by Muhan An.
 
